@@ -36,4 +36,30 @@ jobs:
         name: windows-files
         path: |
           ./dist/*.whl
+          ./dist/*.tar.gz
           ./packaging/nsis/*.exe
+
+  # Publish the wheel and sdist to PyPI when a GitHub release is published, with PyPI trusted publishing (no token).
+  # The release tag must be the version in pyproject.toml, for example 0.5.0.
+  pypi:
+    needs: windows
+    if: github.event_name == 'release' && github.event.action == 'published'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/reynard-the-robot/
+    permissions:
+      id-token: write
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: windows-files
+        path: artifact
+    - name: Check the release tag matches the package version
+      run: |
+        mkdir dist
+        cp artifact/dist/*.whl artifact/dist/*.tar.gz dist/
+        ls dist
+        ls dist/reynard_the_robot-${{ github.event.release.tag_name }}-py3-none-any.whl
+        ls dist/reynard_the_robot-${{ github.event.release.tag_name }}.tar.gz
+    - uses: pypa/gh-action-pypi-publish@release/v1
