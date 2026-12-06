@@ -10,7 +10,8 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    # The GUI uses the system web view (pywebview); keep Qt out even if it is installed in the build environment
+    excludes=['PySide6', 'shiboken6', 'PyQt5', 'PyQt6', 'qtpy'],
     noarchive=False,
 )
 pyz = PYZ(a.pure)

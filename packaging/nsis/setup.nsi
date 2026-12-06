@@ -71,6 +71,10 @@ Section
     ; Set output path to the installation directory.
     SetOutPath $INSTDIR
 
+    ; Remove the files of an earlier version first: File /r only adds and overwrites, and versions before 0.5.0 have
+    ; about 500 MB of Qt WebEngine files in _internal
+    RMDir /r "$INSTDIR\_internal"
+
     ; Include dist files
     File /r "..\..\dist\reynard-the-robot\*"
 
@@ -97,6 +101,20 @@ Section
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "VersionBuild" "${VERSIONBUILD}"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "Publisher" "${COMPANYNAME}"
 
+    ; The window uses the Microsoft Edge WebView2 runtime (part of Windows 11, installed on Windows 10 with Edge).
+    ; Without it Reynard opens in the web browser instead.
+    ReadRegStr $0 HKLM "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
+    ${If} $0 == ""
+    ${OrIf} $0 == "0.0.0.0"
+        ReadRegStr $0 HKCU "Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
+    ${EndIf}
+    ${If} $0 == ""
+    ${OrIf} $0 == "0.0.0.0"
+        MessageBox MB_YESNO|MB_ICONINFORMATION "Reynard the Robot shows its window with the Microsoft Edge WebView2 Runtime, which is not installed. Without it, Reynard opens in the web browser.$\r$\n$\r$\nOpen the WebView2 Runtime download page?" /SD IDNO IDNO webview2_done
+        ExecShell "open" "https://developer.microsoft.com/microsoft-edge/webview2/"
+        webview2_done:
+    ${EndIf}
+
 SectionEnd
 
 ; Uninstaller section
@@ -107,6 +125,10 @@ Section "Uninstall"
 
     ; Set output path to the installation directory.
     SetOutPath $INSTDIR
+
+    ; Remove the Start menu shortcut
+    Delete "$SMPROGRAMS\${COMPANYNAME}\${APPNAME}.lnk"
+    RMDir "$SMPROGRAMS\${COMPANYNAME}"
 
     ; Remove registry keys
     DeleteRegKey HKCU "Software\${COMPANYNAME}\${APPNAME}"

@@ -1,57 +1,41 @@
 import sys
+import webbrowser
 import importlib_resources
+
+# The GUI shows the Reynard web page in a window using the operating system's web view (pywebview): Edge WebView2 on
+# Windows, WKWebView on macOS, and WebKitGTK or Qt on Linux. No browser engine is bundled.
 
 _gui_available = True
 
 try:
-    from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout)
-    from PySide6 import QtCore
-    from PySide6.QtWebEngineWidgets import QWebEngineView
-    from PySide6.QtGui import QIcon
+    import webview
 except ImportError:
     _gui_available = False
 
 
-if _gui_available:
-
-    class _webView(QWidget):
-        def __init__(self):
-            super().__init__()
-
-            self.setWindowTitle("Reynard the Robot")
-            icon_path = str(importlib_resources.files(__package__) / 'web_static' / 'rricon.ico')
-            self.icon = QIcon(icon_path)
-            self.setWindowIcon(self.icon)
-
-            self.layout = QVBoxLayout(self)
-
-            self.webV = QWebEngineView()
-            # self.fileDir = QtCore.QFileInfo("./docs.html").absoluteFilePath()
-            # print(self.fileDir)
-            # self.webV.load(QtCore.QUrl("file:///" + self.fileDir))
-            self.webV.load(QtCore.QUrl("http://localhost:29201"))
-
-            self.layout.addWidget(self.webV)
-
-            screen_geometry = QApplication.primaryScreen().availableGeometry()
-            self.resize(min(1040, screen_geometry.width()), min(890, screen_geometry.width()))
-
-
 class ReynardGui:
-    def __init__(self):
-        pass
+    def __init__(self, url="http://localhost:29201"):
+        self.url = url
 
     @staticmethod
     def gui_available():
         return _gui_available
 
     def run_gui(self):
-        app = QApplication([])
-        icon_path = str(importlib_resources.files(__package__) / 'web_static' / 'rricon.ico')
-        icon = QIcon(icon_path)
-        app.setWindowIcon(icon)
+        """Show the Reynard window and return when it is closed.
 
-        web = _webView()
-        web.show()
+        Returns False without showing a window if no web view is available (for example on Linux without the GTK or
+        Qt packages that pywebview needs); the caller can open a web browser instead."""
+        # Windows (WinForms) needs an .ico file; GTK and Qt take a PNG
+        icon_name = 'rricon.ico' if sys.platform == 'win32' else 'rricon.png'
+        icon_path = str(importlib_resources.files(__package__) / 'web_static' / icon_name)
+        try:
+            webview.create_window("Reynard the Robot", self.url, width=1040, height=890)
+            webview.start(icon=icon_path)
+        except Exception as e:
+            print(f"Could not open the Reynard window ({e})")
+            return False
+        return True
 
-        sys.exit(app.exec())
+    def open_browser(self):
+        webbrowser.open(self.url)

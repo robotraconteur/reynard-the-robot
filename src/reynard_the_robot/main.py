@@ -11,7 +11,7 @@ import argparse
 def main():
 
     parser = argparse.ArgumentParser("reynard-the-robot")
-    parser.add_argument("--gui", action="store_true", help="Run Reynard with QT GUI")
+    parser.add_argument("--gui", action="store_true", help="Show Reynard in a window (requires pywebview)")
     parser.add_argument("--disable-robotraconteur", action="store_true", help="Disable Robot Raconteur service")
     parser.add_argument("--disable-ascii-socket", action="store_true", help="Disable ASCII socket server")
     parser.add_argument("--http-public", action="store_true", help="Use public IP for HTTP socket server")
@@ -49,9 +49,13 @@ def main():
         if args.gui:
             if not ReynardGui.gui_available():
                 raise Exception(
-                    "GUI not available. Do not use --gui argument and use external web browser. Install pyside6 Python package to enable GUI.")
-            gui = ReynardGui()
-            gui.run_gui()
+                    "GUI not available. Do not use --gui argument and use external web browser. Install the pywebview "
+                    "Python package to enable the GUI (pip install reynard-the-robot[gui]).")
+            gui = ReynardGui(f"http://localhost:{args.http_port}")
+            if not gui.run_gui():
+                print("Opening Reynard in the web browser instead. Press Ctrl+C to exit.")
+                gui.open_browser()
+                drekar_launch_process.wait_exit()
         else:
             if not args.quiet:
                 print("Reynard the Robot started in headless mode. Press Ctrl+C to exit.")

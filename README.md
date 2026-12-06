@@ -24,7 +24,9 @@ The application is implemented as a simple Web application. By default the Reyna
 web server on port 29201. Open a web browser to `http://localhost:29201` to view the user interface. Replace
 `localhost` with the IP address of the computer running the application, and use the `--http-public` option.
 A simple GUI is also available that can be enabled by passing the `--gui` command line option.
-The GUI is implemented using PySide6. The `pyside6` Python package must be installed to use the GUI.
+The GUI shows the web page in a window using the operating system's web view, with the `pywebview` Python package
+(Edge WebView2 on Windows, WKWebView on macOS, WebKitGTK or Qt on Linux). If no web view is available, Reynard opens
+the page in the web browser instead.
 Install Reynard using the package `pip install reynard-the-robot[gui]` to install the GUI along with the application.
 
 By default, the Reynard Robot Raconteur service is available at `rr+tcp://localhost:29200/?service=reynard`.
@@ -51,7 +53,8 @@ https://github.com/johnwason/reynard_the_robot_ros and https://github.com/johnwa
 
 Reynard the Robot is available as an installer for Windows. See
 https://github.com/robotraconteur/reynard-the-robot/releases for the current release. Download the appropriate file,
-and install as normal. These installers use the PySide6 based viewer. Shortcut icons are created
+and install as normal. These installers show Reynard in a window using the Microsoft Edge WebView2 runtime, which is
+part of Windows 11 and is installed on Windows 10 with Microsoft Edge. Shortcut icons are created
 under the "Robot Raconteur" group on Windows. Windows may raise security warnings. If these are a problem,
 use the `pip` method below. By default the shortcut will start Reynard in GUI mode.
 
@@ -112,7 +115,7 @@ Available options:
 
 Here is the markdown documentation for the arguments:
 
-- `--gui` - Run Reynard with a GUI. Requires the `pyside6` package to be installed.
+- `--gui` - Show Reynard in a window. Requires the `pywebview` package to be installed.
 - `--disable-robotraconteur` - Disable Robot Raconteur service
 - `--disable-ascii-socket` - Disable ASCII socket server
 - `--http-public` - Use public IP for HTTP socket server. If omitted, only localhost connections are accepted
